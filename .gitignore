@@ -1,0 +1,17 @@
+node_modules/
+.env*
+*.keystore
+*.jks
+*.pem
+*.p12
+*.mobileprovision
+*.key
+.nitro/
+.DS_Store
+*.tsbuildinfo
+**/xcuserdata/
+android/.gradle/
+android/.kotlin/
+android/local.properties
+android/**/build/
+android/**/.cxx/
