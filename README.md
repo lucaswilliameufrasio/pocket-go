@@ -1,47 +1,130 @@
-# Pocket Go — prova de conceito iOS
+# Pocket Go
 
-Cliente **Debug** para abrir um projeto NitroUI na rede local pela Câmera do iPhone.
-O app testado não precisa importar o Pocket Go. O servidor, o cliente de Fast Refresh,
-o menu de desenvolvimento e o renderer são do NitroUI. Não há publicação no Pocket OTA.
+Abra projetos [NitroUI](https://nitro-ui.com) no Android ou iOS pelo QR Code do terminal.
+Edite o TSX no computador e acompanhe a mudança no celular com o Fast Refresh.
 
-## Instalar o host uma vez
+## O que é e para que serve
 
-No Mac com Xcode 27, na pasta `PocketGo`, rode `bun install --frozen-lockfile`.
-Abra `ios/NitroUI.xcodeproj`, escolha o destino e rode em Debug. Em iPhone físico,
-selecione sua equipe de assinatura e um bundle ID disponível. Permita acesso à rede local.
-O app abre a lista de servidores do SDK. No Linux, use o QR mesmo que a lista esteja vazia:
-o servidor oficial só anuncia via Bonjour no macOS.
+O Pocket Go é um app de desenvolvimento e uma CLI local. Você instala o app uma vez
+e usa o mesmo binário para experimentar diferentes projetos compatíveis. Serve para
+prototipar uma tela, testar uma interação no aparelho ou mostrar uma mudança a alguém
+na mesma rede.
 
-## Abrir um projeto
+Normalmente, experimentar outro projeto no celular exige preparar e instalar um novo
+build nativo. Quando os módulos necessários já estão no Pocket Go, basta abrir outro
+QR. O projeto continua usando o NitroUI oficial e não precisa importar uma biblioteca
+do Pocket Go. Também não precisa publicar uma versão no Pocket OTA.
 
-Com Bun 1.4.5 e `qrencode` no PATH, entre no diretório do projeto que quer visualizar.
-Instale as dependências dele, depois rode, ajustando o caminho:
+**Estado atual:** prova de conceito em Debug. O primeiro build do Pocket Go ainda
+exige as ferramentas nativas da plataforma. Depois de instalado, o servidor pode rodar
+no Linux, inclusive para desenvolver para iOS.
+
+![No Android, o starter NitroUI, o contador em 2 e o título alterado mantendo o valor 2](docs/android-fast-refresh.png)
+
+No emulador Android 15, abrimos o starter, trocamos para o contador e editamos o
+título no Linux. O número permaneceu em 2 e o processo do app continuou o mesmo.
+No simulador iOS 27, repetimos a troca com o Racha de Digitação e preservamos a
+frase da corrida. Os testes usaram links abertos por ADB e `simctl` com portas
+encaminhadas. A leitura pela câmera e a conexão Wi-Fi em aparelho físico ainda
+precisam de validação.
+
+## Experimente com o Pocket Counter
+
+O [contador de exemplo](examples/counter/src/App.tsx) é um projeto NitroUI separado.
+Ele usa o SDK 0.6.1 do host e contém só o necessário para servir o app. Não tem projeto
+Xcode ou Gradle próprio.
+
+1. Instale [Bun](https://bun.sh/) 1.4.5 e `qrencode` no computador.
+2. Na raiz deste repositório, rode `bun install --frozen-lockfile` e instale o
+   [app de desenvolvimento](#instalar-o-pocket-go) no aparelho.
+3. Ainda na raiz, execute:
+
+   ```sh
+   cd examples/counter
+   bun install --frozen-lockfile
+   bun ../../cli/pocket-go.mjs start
+   ```
+
+4. Com os dois dispositivos na mesma rede, leia o QR pela câmera ou por um leitor
+   que abra links personalizados. Confira o endereço e toque em **Abrir**.
+5. Toque duas vezes em **Somar +1**. No arquivo `examples/counter/src/App.tsx`,
+   troque `Pocket Counter` por `Meu contador` e salve. O título deve mudar e o
+   valor deve continuar em **2**. Toque em **Zerar** para voltar a **0**.
+
+## Instalar o Pocket Go
+
+### Android
+
+Use JDK 17, Android SDK 36, NDK 29.0.14206865, CMake 3.22.1 e `adb` no PATH.
+Configure `ANDROID_HOME`. Com o emulador ou aparelho conectado, na raiz:
 
 ```sh
-bun ~/projects/PocketGo/cli/pocket-go.mjs start
+bun run nitro-ui android --build-only --abi x86_64
+adb install -r android/app/build/outputs/apk/debug/app-debug.apk
 ```
 
-Se a máquina tiver várias interfaces, passe `--host 192.168.1.20` com o IPv4 da máquina
-na rede do iPhone. Confira se a porta impressa está acessível na mesma rede.
-Leia o QR pela Câmera, toque no link e confirme o endereço no Pocket Go.
-Edite um texto de `src/App.tsx` e salve. Para trocar de projeto, inicie outro servidor
-e abra o novo QR. O próprio `PocketGo/src` é um segundo exemplo NitroUI 0.6.1.
+Troque `x86_64` por `arm64-v8a` para aparelhos ARM64. Se o leitor não reconhecer o
+link, ou para testar sem Wi-Fi, rode a CLI com `--host 127.0.0.1` e use a porta
+impressa pelo terminal no lugar de `8081` nos dois comandos:
 
-Use apenas projetos e redes de confiança: o tráfego é HTTP local, o link não autentica
-o servidor e os projetos compartilham o armazenamento e permissões do host.
-O host inclui os módulos do starter 0.6.1. Um módulo nativo extra exige outro build.
-O protocolo do Racha 0.4.0 é experimental: receber JS não comprova compatibilidade nativa.
-Release e Android ainda usam o starter oficial.
+```sh
+adb reverse tcp:8081 tcp:8081
+adb shell am start -W -a android.intent.action.VIEW -d 'pocketgo://open/127.0.0.1/8081/0.6.1' com.example.pocketgo
+```
 
-## Verificar no Mac
+### iOS
+
+No Mac com Xcode 27, abra `ios/NitroUI.xcodeproj`, escolha o destino e rode em Debug.
+Para iPhone físico, selecione a equipe de assinatura e um bundle ID disponível.
+Permita o acesso à rede local. No simulador, abra o link impresso pela CLI com:
+
+```sh
+xcrun simctl openurl booted 'pocketgo://open/127.0.0.1/8081/0.6.1'
+```
+
+O endereço `127.0.0.1` no simulador iOS aponta para o Mac. Se o servidor estiver em
+outra máquina, use o IPv4 dela na rede local.
+
+## Usar com outro projeto
+
+No diretório do projeto, instale as dependências dele e execute a CLI pelo caminho
+da sua cópia do Pocket Go:
+
+```sh
+bun ~/projects/pocket-go/cli/pocket-go.mjs start
+```
+
+A CLI inicia `nitro-ui start`, procura uma porta livre de 8081 a 8099 e imprime
+`pocketgo://open/IP/PORTA/VERSÃO`. Se houver várias interfaces, passe por exemplo
+`--host 192.168.1.20`. O celular precisa conseguir acessar essa porta por HTTP e
+WebSocket. Uma lista vazia no launcher é normal no Linux: o anúncio Bonjour do
+servidor oficial só roda no macOS.
+
+Para trocar de projeto, deixe o primeiro servidor aberto e rode o comando em outro
+diretório. Abra o segundo link. No terminal, `r` recarrega, `m` abre o menu e `q` encerra.
+
+## Compatibilidade e segurança
+
+- **NitroUI 0.6.1** é a versão do host. O protocolo 0.4.0 é experimental. A CLI
+  rejeita outras versões. Mudanças em módulos nativos exigem recompilar o host.
+- **Use apenas computadores, projetos e redes de confiança.** O QR identifica um
+  endereço e não autentica o servidor. O tráfego usa HTTP e WebSocket sem TLS.
+  Projetos compartilham permissões e armazenamento do app.
+- O carregamento remoto é exclusivo de Debug. Este repositório não distribui um app
+  de produção nem requer o serviço Pocket OTA.
+
+## Verificações locais
+
+```sh
+bun run typecheck
+python3 tests/serve.py
+cd examples/counter
+bun run typecheck
+```
+
+No Mac, a partir da raiz:
 
 ```sh
 swiftc ios/NitroUI/PocketLink.swift tests/LinkChecks.swift -o /tmp/check-pocket-links
 /tmp/check-pocket-links
-bun run nitro-ui ios --device <UDID>
-xcrun simctl openurl booted 'pocketgo://open/192.168.1.20/8081/0.6.1'
 ```
-
-Substitua o exemplo pelo link emitido para o projeto. Confira abertura a frio e com o app
-já aberto, cancelamento, edição mantendo estado, `r` para recarregar e troca de projeto
-sem sobreposição de janelas. Desligue o servidor para testar a recuperação.

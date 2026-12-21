@@ -30,14 +30,14 @@ with subprocess.Popen(
             if select.select([master], [], [], 0.2)[0]:
                 output += os.read(master, 8192)
         assert f"pocketgo://open/127.0.0.1/{port}/".encode() in output
-        for path in ["/client.js", "/app.js?platform=ios"]:
+        for path in ["/client.js", "/app.js?platform=ios", "/app.js?platform=android"]:
             with urllib.request.urlopen(origin + path, timeout=20) as response:
                 assert response.status == 200 and len(response.read()) > 1000
         os.write(master, b"q")
         assert server.wait(timeout=5) == 0
         with socket.socket() as probe:
             assert probe.connect_ex(("127.0.0.1", port)) != 0
-        print("OK: link, client, iOS bundle, q and shutdown")
+        print("OK: link, client, iOS and Android bundles, q and shutdown")
     finally:
         if server.poll() is None:
             os.killpg(server.pid, 15)

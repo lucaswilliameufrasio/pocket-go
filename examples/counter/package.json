@@ -1,0 +1,19 @@
+{
+  "name": "pocket-counter",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "nitro-ui start",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "nitro-ui-cli": "0.6.1",
+    "nitro-ui-core": "0.6.1",
+    "nitro-ui-renderer": "0.6.1",
+    "react": "19.3.0"
+  },
+  "devDependencies": {
+    "@types/react": "19.3.0",
+    "typescript": "7.0.2"
+  }
+}
