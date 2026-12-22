@@ -26,7 +26,23 @@ título no Linux. O número permaneceu em 2 e o processo do app continuou o mesm
 No simulador iOS 27, repetimos a troca com o Racha de Digitação e preservamos a
 frase da corrida. Os testes usaram links abertos por ADB e `simctl` com portas
 encaminhadas. A leitura pela câmera e a conexão Wi-Fi em aparelho físico ainda
-precisam de validação.
+precisam de validação no iPhone. No POCO F5 Pro (Android 15), validamos o Wi-Fi
+direto com o Mac, a câmera do sistema via página intermediária, a descoberta
+do servidor e o retorno pelo menu. A leitura pelo scanner interno ainda precisa
+de teste com a câmera física.
+
+## Tela inicial
+
+O Pocket Go em Debug abre na lista de projetos. O QR em destaque fica compacto
+quando há recentes. O tema acompanha o sistema. Para conectar:
+
+- Toque em **Escanear QR**, autorize a câmera e leia o QR `pocketgo://` do terminal.
+- Ou toque no servidor em **Na rede** (Bonjour) ou em **Recentes**.
+- Ou use **Inserir endereço manual** com `IP:porta` (0.6.1) ou o link completo.
+
+Confira o endereço antes de confirmar. Dentro do projeto, use **•••** para
+recarregar ou voltar ao Pocket Go. Na tela inicial, toque em **Recentes** para
+recolher a lista. O menu superior permite limpar o histórico ou o cache de bundles.
 
 ## Experimente com o Pocket Counter
 
@@ -45,8 +61,8 @@ Xcode ou Gradle próprio.
    bun ../../cli/pocket-go.mjs start
    ```
 
-4. Com os dois dispositivos na mesma rede, leia o QR pela câmera ou por um leitor
-   que abra links personalizados. Confira o endereço e toque em **Abrir**.
+4. Com os dois dispositivos na mesma rede, toque em **Escanear QR** no Pocket Go.
+   Confira o endereço e toque em **Abrir**.
 5. Toque duas vezes em **Somar +1**. No arquivo `examples/counter/src/App.tsx`,
    troque `Pocket Counter` por `Meu contador` e salve. O título deve mudar e o
    valor deve continuar em **2**. Toque em **Zerar** para voltar a **0**.

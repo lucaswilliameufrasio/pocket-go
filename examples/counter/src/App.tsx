@@ -16,12 +16,12 @@ export function App() {
   return (
     <View style={{ background: dark ? 'black' : 'white' }}
       layout={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
-      <Text color={color} fontSize={28}>Pocket Counter</Text>
-      <Text color={color} fontSize={72} layout={{ margin: 24 }}>{String(count)}</Text>
-      <Text color={color} fontSize={22} layout={{ padding: 16 }} gestureRecognizers={[increment]}>
+      <Text iosRenderer="label" color={color} fontSize={28}>Pocket Counter</Text>
+      <Text iosRenderer="label" color={color} fontSize={72} layout={{ margin: 24 }}>{String(count)}</Text>
+      <Text iosRenderer="label" color={color} fontSize={22} layout={{ padding: 16 }} gestureRecognizers={[increment]}>
         Somar +1
       </Text>
-      <Text color={color} fontSize={18} layout={{ padding: 16 }} gestureRecognizers={[reset]}>
+      <Text iosRenderer="label" color={color} fontSize={18} layout={{ padding: 16 }} gestureRecognizers={[reset]}>
         Zerar
       </Text>
     </View>

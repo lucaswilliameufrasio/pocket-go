@@ -5,7 +5,9 @@
 	<key>CADisableMinimumFrameDurationOnPhone</key>
 	<true/>
 	<key>CFBundleDisplayName</key>
-	<string>PocketGo</string>
+	<string>Pocket Go</string>
+	<key>NSCameraUsageDescription</key>
+	<string>Leia o QR do terminal para abrir um projeto no Pocket Go.</string>
 	<key>CFBundleURLTypes</key>
 	<array>
 		<dict>
