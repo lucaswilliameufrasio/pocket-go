@@ -1,35 +1,45 @@
 # Pocket Go
 
-Abra projetos [NitroUI](https://nitro-ui.com) no Android ou iOS pelo QR Code do terminal.
-Edite o TSX no computador e acompanhe a mudança no celular com o Fast Refresh.
+O Pocket Go é um app para Android e iOS que abre, no celular, projetos feitos com
+[NitroUI](https://nitro-ui.com) que ainda estão no seu computador. Você lê um QR Code
+do terminal e o projeto aparece na tela, sem instalar um app novo para cada um.
 
-## O que é e para que serve
+![À esquerda, a tela inicial do Pocket Go com o botão Escanear QR. À direita, o contador de exemplo aberto, com o menu para voltar ou recarregar](docs/pocket-go-android.png)
 
-O Pocket Go é um app de desenvolvimento e uma CLI local. Você instala o app uma vez
-e usa o mesmo binário para experimentar diferentes projetos compatíveis. Serve para
-prototipar uma tela, testar uma interação no aparelho ou mostrar uma mudança a alguém
-na mesma rede.
+*Capturas do app em um POCO F5 Pro com Android 15.*
+
+## Para que serve
+
+- Ver em um aparelho de verdade a tela que você está programando.
+- Editar o código no computador e acompanhar a mudança no celular em seguida.
+- Alternar entre projetos diferentes usando o mesmo app.
+- Mostrar uma mudança a alguém que esteja na mesma rede.
+
+![No Android, o starter NitroUI, o contador em 2 e o título alterado mantendo o valor 2](docs/android-fast-refresh.png)
+
+*O título do contador foi editado no computador e o valor continuou em 2.*
+
+## O que resolve
 
 Normalmente, experimentar outro projeto no celular exige preparar e instalar um novo
 build nativo. Quando os módulos necessários já estão no Pocket Go, basta abrir outro
 QR. O projeto continua usando o NitroUI oficial e não precisa importar uma biblioteca
-do Pocket Go. Também não precisa publicar uma versão no Pocket OTA.
+do Pocket Go nem publicar uma versão no Pocket OTA.
 
-**Estado atual:** prova de conceito em Debug. O primeiro build do Pocket Go ainda
-exige as ferramentas nativas da plataforma. Depois de instalado, o servidor pode rodar
-no Linux, inclusive para desenvolver para iOS.
+## Estado atual
 
-![No Android, o starter NitroUI, o contador em 2 e o título alterado mantendo o valor 2](docs/android-fast-refresh.png)
+Prova de conceito em Debug, sem publicação em lojas. O primeiro build do Pocket Go
+ainda exige as ferramentas nativas da plataforma. Depois de instalado, o servidor
+pode rodar no Linux, inclusive para desenvolver para iOS.
 
-No emulador Android 15, abrimos o starter, trocamos para o contador e editamos o
-título no Linux. O número permaneceu em 2 e o processo do app continuou o mesmo.
-No simulador iOS 27, repetimos a troca com o Racha de Digitação e preservamos a
-frase da corrida. Os testes usaram links abertos por ADB e `simctl` com portas
-encaminhadas. A leitura pela câmera e a conexão Wi-Fi em aparelho físico ainda
-precisam de validação no iPhone. No POCO F5 Pro (Android 15), validamos o Wi-Fi
-direto com o Mac, a câmera do sistema via página intermediária, a descoberta
-do servidor e o retorno pelo menu. A leitura pelo scanner interno ainda precisa
-de teste com a câmera física.
+| Verificação | Android 15 (POCO F5 Pro) | iOS 27 (simulador) |
+|---|---|---|
+| Descobrir o servidor, abrir o projeto e voltar ao início | Sim | Sim |
+| Editar o código e manter o estado | Sim, por Wi-Fi | Sim, com porta encaminhada |
+| Abrir pela câmera do sistema | Sim, com página intermediária | Não testado |
+| Ler o QR pelo leitor do Pocket Go | Não testado | Não testado |
+
+Nada foi testado em um iPhone físico.
 
 ## Tela inicial
 
