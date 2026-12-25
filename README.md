@@ -44,7 +44,7 @@ pode rodar no Linux, inclusive para desenvolver para iOS.
 | Descobrir o servidor, abrir o projeto e voltar ao início | Sim | Sim |
 | Editar o código e manter o estado | Sim, por Wi-Fi | Sim, com porta encaminhada |
 | Abrir pela câmera do sistema | Sim, com página intermediária | Não testado |
-| Ler o QR pelo leitor do Pocket Go | Não testado | Não testado |
+| Ler o QR pelo leitor do Pocket Go, com ajuste de foco e brilho | Sim | Não testado (simulador sem câmera) |
 
 Nada foi testado em um iPhone físico.
 
