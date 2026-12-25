@@ -17,7 +17,7 @@ class ProjectActivity : NitroActivity() {
     val link = intent.getStringExtra("project")
     val server = link?.let(::serverFromLink)
     if (server != null && savedInstanceState == null) {
-      HybridDevBundles.openAfterRestart(server, false)
+      HybridDevBundles.openAfterRestart(server)
     }
     super.onCreate(savedInstanceState)
     val menu = Button(this).apply {
@@ -73,10 +73,10 @@ class MainActivity : AppCompatActivity() {
     val links = history()
     val home = PocketHome(this)
     home.header(links.isEmpty()) {
-      AlertDialog.Builder(this).setTitle("Pocket Go · NitroUI 0.6.1")
+      AlertDialog.Builder(this).setTitle("Pocket Go · NitroUI 0.8.0")
         .setItems(arrayOf("Limpar cache de projetos", "Limpar recentes")) { _, index ->
           if (index == 0) {
-            val cleared = cacheDir.resolve("NitroUIDev/Bundles").deleteRecursively()
+            val cleared = cacheDir.resolve("NitroUIDev/Store").deleteRecursively()
             Toast.makeText(this, if (cleared) "Cache limpo" else "Erro ao limpar cache", Toast.LENGTH_SHORT).show()
           } else {
             recent.edit().clear().apply()
@@ -171,11 +171,11 @@ internal fun addressLink(raw: String): String {
   if (address.count { it == ':' } != 1 || '/' in address) {
     return ""
   }
-  return "pocketgo://open/${address.replace(':', '/')}/0.6.1"
+  return "pocketgo://open/${address.replace(':', '/')}/0.8.0"
 }
 
 internal fun serverFromLink(link: String): String? {
-  val match = Regex("""pocketgo://open/([0-9.]{7,15})/([1-9][0-9]{3,4})/(0\.6\.1|0\.4\.0)""")
+  val match = Regex("""pocketgo://open/([0-9.]{7,15})/([1-9][0-9]{3,4})/(0\.8\.0|0\.4\.0)""")
     .matchEntire(link) ?: return null
   val (host, port) = match.destructured
   val ip = host.split('.').map { it.toIntOrNull() ?: return null }

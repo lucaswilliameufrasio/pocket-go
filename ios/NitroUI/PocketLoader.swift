@@ -17,6 +17,7 @@ final class PocketLoader: DevLoader {
   private weak var scene: UIWindowScene?
   private var prompt: UIWindow?
   private var runtime: JSRuntime?
+  private var modules: [RuntimeModule] = []
   private var mount: (() -> Void)?
   private var download: Task<Void, Never>?
   private var home: UIWindow?
@@ -46,7 +47,8 @@ final class PocketLoader: DevLoader {
     runtime?.handleMemoryPressure()
   }
 
-  func showLauncher(onAppLoaded: @escaping () -> Void) {
+  func showLauncher(modules: [RuntimeModule], onAppLoaded: @escaping () -> Void) {
+    self.modules = modules
     mount = onAppLoaded
     download?.cancel()
     guard selected != nil else {
@@ -54,9 +56,9 @@ final class PocketLoader: DevLoader {
       return
     }
     // Respect explicit reloads from the SDK while a project is running.
-    DevLauncher.show { [weak self] address, cached in
+    DevLauncher.show { [weak self] address in
       guard let server = URL(string: address) else { return }
-      self?.load(server, cached: cached)
+      self?.load(server)
     }
   }
 
@@ -94,7 +96,7 @@ final class PocketLoader: DevLoader {
       UIAction(title: "Voltar ao Pocket Go") { [weak self] _ in self?.showHome() },
       UIAction(title: "Recarregar") { [weak self] _ in
         if let url = self?.selected, let link = PocketLink(url) {
-          self?.load(link.server, cached: false)
+          self?.load(link.server)
         }
       }
     ])
@@ -119,7 +121,7 @@ final class PocketLoader: DevLoader {
     alert("Abrir projeto?", "\(link.server.absoluteString)\n\(note)Só execute código de um computador de confiança.") {
       self.selected = url
       self.selectedName = name
-      self.load(link.server, cached: false)
+      self.load(link.server)
     }
   }
 
@@ -149,7 +151,7 @@ final class PocketLoader: DevLoader {
     prompt = nil
   }
 
-  private func load(_ server: URL, cached: Bool) {
+  private func load(_ server: URL) {
     download?.cancel()
     home = nil
     controls = nil
@@ -157,26 +159,31 @@ final class PocketLoader: DevLoader {
     DevLauncher.showLoading()
     download = Task {
       do {
-        let bundle = try await DevBundleLoader.load(from: server.absoluteString, useSavedBundle: cached)
-        defer { DevBundleLoader.discard(bundle) }
+        let bundle = try await DevBundleLoader.load(from: server.absoluteString)
         try Task.checkCancellation()
-        let next = JSRuntime()
         let client: URL
-        let saved: Bool
+        var bundleID: String?
         switch bundle {
-        case .ready(let file, _, let fromCache):
+        case .ready(_, _, .offline):
+          // Opening a project means running what is on the computer now, never an old copy.
+          throw URLError(.notConnectedToInternet)
+        case .ready(let file, _, let origin):
           client = file
-          saved = fromCache
+          if case .stored(let stored) = origin {
+            bundleID = stored.id
+          }
         case .buildError(let file, _, _):
           client = file
-          saved = false
         }
-        guard cached || !saved else { throw URLError(.notConnectedToInternet) }
+        let next = JSRuntime(modules: modules)
+        if runtime != nil {
+          NitroUIAppDelegate.detachRoots()
+        }
         let delegate = scene?.delegate as? NitroUISceneDelegate
         delegate?.window?.isHidden = true
         delegate?.window = nil
         runtime = next
-        DevLauncher.prepareSession(serverURL: server.absoluteString, fromCache: saved)
+        DevLauncher.prepareSession(serverURL: server.absoluteString, bundleID: bundleID, isOffline: false)
         _ = try next.runJavaScript(fromFileURL: client, sourceURL: server.appendingPathComponent("client.js"))
         switch bundle {
         case .ready(_, let app, _):
@@ -187,6 +194,12 @@ final class PocketLoader: DevLoader {
             PocketHome.remember(selected, name: selectedName ?? "")
           }
           showControls()
+          do {
+            // Unchanged files are not downloaded again the next time.
+            try await DevBundleLoader.save(bundle, from: server.absoluteString)
+          } catch {
+            print("Could not cache Debug bundle:", error)
+          }
         case .buildError(_, let title, let message):
           DevLauncher.showBuildError(message, title: title)
           showControls()

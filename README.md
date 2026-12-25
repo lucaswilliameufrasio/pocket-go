@@ -55,7 +55,7 @@ quando há recentes. O tema acompanha o sistema. Para conectar:
 
 - Toque em **Escanear QR**, autorize a câmera e leia o QR `pocketgo://` do terminal.
 - Ou toque no servidor em **Na rede** (Bonjour) ou em **Recentes**.
-- Ou use **Inserir endereço manual** com `IP:porta` (0.6.1) ou o link completo.
+- Ou use **Inserir endereço manual** com `IP:porta` (0.8.0) ou o link completo.
 
 Confira o endereço antes de confirmar. Dentro do projeto, use **•••** para
 recarregar ou voltar ao Pocket Go. Na tela inicial, toque em **Recentes** para
@@ -64,7 +64,7 @@ recolher a lista. O menu superior permite limpar o histórico ou o cache de bund
 ## Experimente com o Pocket Counter
 
 O [contador de exemplo](examples/counter/src/App.tsx) é um projeto NitroUI separado.
-Ele usa o SDK 0.6.1 do host e contém só o necessário para servir o app. Não tem projeto
+Ele usa o SDK 0.8.0 do host e contém só o necessário para servir o app. Não tem projeto
 Xcode ou Gradle próprio.
 
 1. Instale [Bun](https://bun.sh/) 1.4.5 e `qrencode` no computador.
@@ -102,7 +102,7 @@ impressa pelo terminal no lugar de `8081` nos dois comandos:
 
 ```sh
 adb reverse tcp:8081 tcp:8081
-adb shell am start -W -a android.intent.action.VIEW -d 'pocketgo://open/127.0.0.1/8081/0.6.1' com.example.pocketgo
+adb shell am start -W -a android.intent.action.VIEW -d 'pocketgo://open/127.0.0.1/8081/0.8.0' com.example.pocketgo
 ```
 
 ### iOS
@@ -112,7 +112,7 @@ Para iPhone físico, selecione a equipe de assinatura e um bundle ID disponível
 Permita o acesso à rede local. No simulador, abra o link impresso pela CLI com:
 
 ```sh
-xcrun simctl openurl booted 'pocketgo://open/127.0.0.1/8081/0.6.1'
+xcrun simctl openurl booted 'pocketgo://open/127.0.0.1/8081/0.8.0'
 ```
 
 O endereço `127.0.0.1` no simulador iOS aponta para o Mac. Se o servidor estiver em
@@ -138,7 +138,7 @@ diretório. Abra o segundo link. No terminal, `r` recarrega, `m` abre o menu e `
 
 ## Compatibilidade e segurança
 
-- **NitroUI 0.6.1** é a versão do host. O protocolo 0.4.0 é experimental. A CLI
+- **NitroUI 0.8.0** é a versão do host. O protocolo 0.4.0 é experimental. A CLI
   rejeita outras versões. Mudanças em módulos nativos exigem recompilar o host.
 - **Use apenas computadores, projetos e redes de confiança.** O QR identifica um
   endereço e não autentica o servidor. O tráfego usa HTTP e WebSocket sem TLS.

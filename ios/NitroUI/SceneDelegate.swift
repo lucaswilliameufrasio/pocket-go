@@ -16,7 +16,8 @@ final class SceneDelegate: NitroUISceneDelegate {
     presentLink()
   }
 
-  func scene(_ scene: UIScene, openURLContexts contexts: Set<UIOpenURLContext>) {
+  // No super call: the link is for the launcher, not for the project on screen.
+  override func scene(_ scene: UIScene, openURLContexts contexts: Set<UIOpenURLContext>) {
     pendingLink = contexts.first?.url
     if scene.activationState == .foregroundActive {
       presentLink()

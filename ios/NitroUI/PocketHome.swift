@@ -103,7 +103,7 @@ final class PocketHome: UIViewController, @preconcurrency NetServiceBrowserDeleg
           components.path.isEmpty || components.path == "/",
           let host = components.host,
           let port = components.port,
-          let link = URL(string: "pocketgo://open/\(host)/\(port)/0.6.1") else { return nil }
+          let link = URL(string: "pocketgo://open/\(host)/\(port)/0.8.0") else { return nil }
     return canonicalLink(link)
   }
 
@@ -286,7 +286,7 @@ final class PocketHome: UIViewController, @preconcurrency NetServiceBrowserDeleg
     }
 
     let footer = UILabel()
-    footer.text = "NitroUI 0.6.1"
+    footer.text = "NitroUI 0.8.0"
     footer.font = .systemFont(ofSize: 13)
     footer.textColor = .secondaryLabel
     footer.textAlignment = .center
@@ -526,7 +526,7 @@ final class PocketHome: UIViewController, @preconcurrency NetServiceBrowserDeleg
       self?.showHelp()
     }
     let cache = UIAction(title: "Limpar cache de projetos", image: UIImage(systemName: "trash")) { [weak self] _ in
-      let folder = URL.cachesDirectory.appending(path: "NitroUIDev/Bundles")
+      let folder = URL.cachesDirectory.appending(path: "NitroUIDev/Store")
       do {
         if FileManager.default.fileExists(atPath: folder.path) {
           try FileManager.default.removeItem(at: folder)
@@ -686,7 +686,7 @@ final class PocketHome: UIViewController, @preconcurrency NetServiceBrowserDeleg
     guard sender.port >= 1024,
           let ip = Self.privateIPv4(in: sender.addresses ?? [], port: sender.port) else { return }
     let address = "\(ip):\(sender.port)"
-    guard let link = URL(string: "pocketgo://open/\(ip)/\(sender.port)/0.6.1"),
+    guard let link = URL(string: "pocketgo://open/\(ip)/\(sender.port)/0.8.0"),
           let canonical = Self.canonicalLink(link) else { return }
     nearby.removeAll { $0.address == address }
     nearby.append(NearbyServer(name: sender.name, link: canonical, address: address))
@@ -714,7 +714,7 @@ final class PocketHome: UIViewController, @preconcurrency NetServiceBrowserDeleg
         }
       }
       guard let ip,
-            let url = URL(string: "pocketgo://open/\(ip)/\(port)/0.6.1"),
+            let url = URL(string: "pocketgo://open/\(ip)/\(port)/0.8.0"),
             PocketLink(url) != nil else { continue }
       return ip
     }

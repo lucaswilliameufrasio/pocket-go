@@ -62,8 +62,8 @@ async function main() {
   }
   const local = createRequire(resolve('package.json'))
   const { version } = local('nitro-ui-core/package.json')
-  if (!['0.6.1', '0.4.0'].includes(version)) {
-    throw Error(`NitroUI ${version} incompatível. Use 0.6.1 ou 0.4.0 (experimental).`)
+  if (!['0.8.0', '0.4.0'].includes(version)) {
+    throw Error(`NitroUI ${version} incompatível. Use 0.8.0 ou 0.4.0 (experimental).`)
   }
   const port = choosePort()
   const link = `pocketgo://open/${host}/${port}/${version}`
