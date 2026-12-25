@@ -26,6 +26,13 @@ build nativo. Quando os módulos necessários já estão no Pocket Go, basta abr
 QR. O projeto continua usando o NitroUI oficial e não precisa importar uma biblioteca
 do Pocket Go nem publicar uma versão no Pocket OTA.
 
+## Por que "Pocket Go"
+
+"Pocket" é "bolso" em inglês e segue a linha do
+[Pocket OTA](https://github.com/lucaswilliameufrasio/pocket-ota), o servidor de
+atualizações para apps NitroUI do mesmo autor. A ideia nasceu do Expo Go, que abre projetos React Native
+por QR Code. O Pocket Go não tem ligação com a Expo.
+
 ## Estado atual
 
 Prova de conceito em Debug, sem publicação em lojas. O primeiro build do Pocket Go
