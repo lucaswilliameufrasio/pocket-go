@@ -54,6 +54,8 @@ O Pocket Go em Debug abre na lista de projetos. O QR em destaque fica compacto
 quando há recentes. O tema acompanha o sistema. Para conectar:
 
 - Toque em **Escanear QR**, autorize a câmera e leia o QR `pocketgo://` do terminal.
+  Se a imagem estiver clara demais, toque no QR para focar e medir a luz ali. Arraste
+  para cima ou para baixo para ajustar o brilho. Um toque longo trava a área.
 - Ou toque no servidor em **Na rede** (Bonjour) ou em **Recentes**.
 - Ou use **Inserir endereço manual** com `IP:porta` (0.8.0) ou o link completo.
 

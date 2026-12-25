@@ -5,12 +5,10 @@ import android.content.Intent
 import android.os.Bundle
 import com.margelo.nitro.dev.HybridDevBundles
 import androidx.appcompat.app.AppCompatActivity
-import com.journeyapps.barcodescanner.*
+import androidx.activity.result.contract.ActivityResultContracts
 import android.widget.*
 import android.view.*
 import com.margelo.nitroui.runtime.NitroActivity
-
-class ScannerActivity : CaptureActivity()
 
 class ProjectActivity : NitroActivity() {
   override fun onCreate(savedInstanceState: Bundle?) {
@@ -49,11 +47,8 @@ class MainActivity : AppCompatActivity() {
   private var prompt: AlertDialog? = null
   private val recent by lazy { getSharedPreferences("projects", MODE_PRIVATE) }
   private val network by lazy { PocketNetwork(this) { render() } }
-  private val scanner = registerForActivityResult(ScanContract()) { result ->
-    result.contents?.let { confirm(it) }
-    if (result.originalIntent?.getBooleanExtra("MISSING_CAMERA_PERMISSION", false) == true) {
-      Toast.makeText(this, "Permita a câmera ou insira o endereço manualmente.", Toast.LENGTH_LONG).show()
-    }
+  private val scanner = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+    result.data?.getStringExtra(ScannerActivity.RESULT)?.let { confirm(it) }
   }
 
   override fun onStart() {
@@ -85,9 +80,7 @@ class MainActivity : AppCompatActivity() {
         }.show()
     }
     home.actions({
-      scanner.launch(ScanOptions().setCaptureActivity(ScannerActivity::class.java)
-        .setDesiredBarcodeFormats(ScanOptions.QR_CODE).setOrientationLocked(false)
-        .setBeepEnabled(false).setPrompt("Aponte para o QR do Pocket Go"))
+      scanner.launch(Intent(this, ScannerActivity::class.java))
     }, {
       val input = EditText(this).apply { hint = "192.168.1.20:8081"; isSingleLine = true }
       AlertDialog.Builder(this).setTitle("Endereço do projeto").setView(input)

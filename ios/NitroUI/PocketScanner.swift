@@ -12,6 +12,13 @@ final class PocketScanner: UIViewController, @preconcurrency AVCaptureMetadataOu
   private var handled = false
   private var authorizationChecked = false
 
+  private var device: AVCaptureDevice?
+  private var held = false
+  private var locked = false
+  private var exposure: Float = 0
+  private let exposureLimit: Float = 3
+  private let focusTarget = FocusTarget()
+
   private let previewContainer = UIView()
   private let overlayView = UIView()
   private let frameView = UIView()
@@ -54,12 +61,16 @@ final class PocketScanner: UIViewController, @preconcurrency AVCaptureMetadataOu
     overlayView.addSubview(frameView)
 
     instructionLabel.translatesAutoresizingMaskIntoConstraints = false
-    instructionLabel.text = "Aponte para o QR do terminal"
     instructionLabel.textColor = .white
     instructionLabel.font = .systemFont(ofSize: 16, weight: .medium)
     instructionLabel.textAlignment = .center
     instructionLabel.numberOfLines = 0
     overlayView.addSubview(instructionLabel)
+
+    focusTarget.translatesAutoresizingMaskIntoConstraints = false
+    view.addSubview(focusTarget)
+    showInstruction()
+    addCameraGestures()
 
     var cancelConfig = UIButton.Configuration.filled()
     cancelConfig.title = "Cancelar"
@@ -122,6 +133,11 @@ final class PocketScanner: UIViewController, @preconcurrency AVCaptureMetadataOu
       overlayView.leadingAnchor.constraint(equalTo: view.leadingAnchor),
       overlayView.trailingAnchor.constraint(equalTo: view.trailingAnchor),
       overlayView.bottomAnchor.constraint(equalTo: view.bottomAnchor),
+
+      focusTarget.topAnchor.constraint(equalTo: view.topAnchor),
+      focusTarget.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+      focusTarget.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+      focusTarget.bottomAnchor.constraint(equalTo: view.bottomAnchor),
 
       frameView.centerXAnchor.constraint(equalTo: overlayView.centerXAnchor),
       frameView.centerYAnchor.constraint(equalTo: overlayView.centerYAnchor, constant: -20),
@@ -247,6 +263,99 @@ final class PocketScanner: UIViewController, @preconcurrency AVCaptureMetadataOu
     previewContainer.layer.insertSublayer(layer, at: 0)
     previewLayer = layer
     configured = true
+    self.device = device
+    NotificationCenter.default.addObserver(
+      self, selector: #selector(sceneChanged),
+      name: AVCaptureDevice.subjectAreaDidChangeNotification, object: device)
+    meter(at: CGPoint(x: 0.5, y: 0.5), hold: false)
+  }
+
+  // MARK: - Focus and exposure
+
+  /// Same gestures as the iPhone camera: tap to focus and meter an area, drag to change the
+  /// brightness, long press to hold the area even when the scene changes.
+  private func addCameraGestures() {
+    previewContainer.addGestureRecognizer(UITapGestureRecognizer(target: self, action: #selector(tapped)))
+    previewContainer.addGestureRecognizer(UILongPressGestureRecognizer(target: self, action: #selector(longPressed)))
+    previewContainer.addGestureRecognizer(UIPanGestureRecognizer(target: self, action: #selector(dragged)))
+  }
+
+  private func showInstruction() {
+    if locked {
+      instructionLabel.text = "Foco e brilho travados nesta área\nToque em outro ponto para soltar"
+    } else if held {
+      instructionLabel.text = "Arraste para cima ou para baixo para ajustar o brilho"
+    } else {
+      instructionLabel.text = "Aponte para o QR do terminal\nToque nele para focar"
+    }
+  }
+
+  /// Without `hold`, measures the light at the point but keeps following focus, so a bright screen
+  /// in a dark room is not washed out.
+  private func meter(at point: CGPoint, hold: Bool) {
+    guard let device, (try? device.lockForConfiguration()) != nil else { return }
+    defer { device.unlockForConfiguration() }
+    if device.isFocusPointOfInterestSupported {
+      device.focusPointOfInterest = point
+    }
+    let focus: AVCaptureDevice.FocusMode = hold ? .autoFocus : .continuousAutoFocus
+    if device.isFocusModeSupported(focus) {
+      device.focusMode = focus
+    }
+    if device.isExposurePointOfInterestSupported {
+      device.exposurePointOfInterest = point
+    }
+    if device.isExposureModeSupported(.continuousAutoExposure) {
+      device.exposureMode = .continuousAutoExposure
+    }
+    device.isSubjectAreaChangeMonitoringEnabled = hold && !locked
+  }
+
+  private func setExposure(_ value: Float) {
+    exposure = min(max(value, -exposureLimit), exposureLimit)
+    focusTarget.level = CGFloat(exposure / exposureLimit)
+    guard let device, (try? device.lockForConfiguration()) != nil else { return }
+    device.setExposureTargetBias(
+      min(max(exposure, device.minExposureTargetBias), device.maxExposureTargetBias))
+    device.unlockForConfiguration()
+  }
+
+  private func hold(at point: CGPoint, lock: Bool) {
+    guard let previewLayer, device != nil else { return }
+    held = true
+    locked = lock
+    setExposure(0)
+    focusTarget.show(at: point, locked: lock)
+    showInstruction()
+    meter(at: previewLayer.captureDevicePointConverted(fromLayerPoint: point), hold: true)
+  }
+
+  @objc private func tapped(_ gesture: UITapGestureRecognizer) {
+    hold(at: gesture.location(in: previewContainer), lock: false)
+  }
+
+  @objc private func longPressed(_ gesture: UILongPressGestureRecognizer) {
+    guard gesture.state == .began else { return }
+    UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+    hold(at: gesture.location(in: previewContainer), lock: true)
+  }
+
+  @objc private func dragged(_ gesture: UIPanGestureRecognizer) {
+    guard held, previewContainer.bounds.height > 0 else { return }
+    let distance = Float(gesture.translation(in: previewContainer).y / previewContainer.bounds.height)
+    gesture.setTranslation(.zero, in: previewContainer)
+    setExposure(exposure - distance * 2 * exposureLimit)
+  }
+
+  @objc private nonisolated func sceneChanged() {
+    Task { @MainActor [weak self] in
+      guard let self, self.held, !self.locked else { return }
+      self.held = false
+      self.focusTarget.hide()
+      self.setExposure(0)
+      self.showInstruction()
+      self.meter(at: CGPoint(x: 0.5, y: 0.5), hold: false)
+    }
   }
 
   private func startSession() {

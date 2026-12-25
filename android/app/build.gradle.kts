@@ -27,6 +27,8 @@ android {
 dependencies {
   val runtime = project(":runtime")
   implementation(runtime)
-  debugImplementation("com.journeyapps:zxing-android-embedded:4.3.0")
+  debugImplementation("androidx.camera:camera-camera2:1.7.0")
+  debugImplementation("androidx.camera:camera-lifecycle:1.7.0")
+  debugImplementation("androidx.camera:camera-view:1.7.0")
   debugImplementation("com.google.zxing:core:3.6.0")
 }

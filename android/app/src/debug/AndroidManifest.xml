@@ -3,7 +3,7 @@
   <uses-feature android:name="android.hardware.camera" android:required="false" />
   <application android:usesCleartextTraffic="true">
     <activity android:name=".ProjectActivity" android:exported="false" />
-    <activity android:name=".ScannerActivity" android:exported="false" />
+    <activity android:name=".ScannerActivity" android:exported="false" android:theme="@style/PocketScanner" />
     <activity android:name=".MainActivity">
       <intent-filter>
         <action android:name="android.intent.action.VIEW" />
