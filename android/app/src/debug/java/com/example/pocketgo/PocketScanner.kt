@@ -40,7 +40,7 @@ class ScannerActivity : AppCompatActivity() {
   private var locked = false
   private var manualExposure = false
   private var exposure = 0f
-  private var focusRequest = 0
+  private var sceneRequest = 0
 
   private val permission = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
     if (granted) {
@@ -214,19 +214,25 @@ class ScannerActivity : AppCompatActivity() {
     setExposure(0f)
     target.show(x, y, lock)
     showHint()
-    reader?.watch(null)
     reader?.meterAt(x / preview.width, y / preview.height, preview.width.toFloat() / preview.height)
     val factory = preview.meteringPointFactory
     val action = FocusMeteringAction.Builder(factory.createPoint(x, y, 0.12f)).disableAutoCancel().build()
-    val request = ++focusRequest
-    control.startFocusAndMetering(action).addListener({
-      // Exposure is still settling when focus ends, so the reference scene is taken later.
-      preview.postDelayed({
-        if (request == focusRequest && held && !locked) {
-          reader?.watch(SceneWatch())
-        }
-      }, 700)
-    }, ContextCompat.getMainExecutor(this))
+    control.startFocusAndMetering(action).addListener({ watchSceneSoon() }, ContextCompat.getMainExecutor(this))
+    watchSceneSoon()
+  }
+
+  /**
+   * Takes the reference scene once focus and exposure settle. A large brightness change clips
+   * different tones, so the old reference would look like another scene.
+   */
+  private fun watchSceneSoon() {
+    val request = ++sceneRequest
+    reader?.watch(null)
+    preview.postDelayed({
+      if (request == sceneRequest && held && !locked) {
+        reader?.watch(SceneWatch())
+      }
+    }, 700)
   }
 
   /** Back to automatic, as the iPhone does when the camera points somewhere else. */
@@ -236,7 +242,7 @@ class ScannerActivity : AppCompatActivity() {
     }
     held = false
     manualExposure = false
-    focusRequest++
+    sceneRequest++
     reader?.watch(null)
     reader?.meterAt(0.5f, 0.5f, 1f)
     target.hide()
@@ -265,6 +271,9 @@ class ScannerActivity : AppCompatActivity() {
     val index = (exposure / state.exposureCompensationStep.toFloat()).roundToInt().coerceIn(range.lower, range.upper)
     if (index != state.exposureCompensationIndex) {
       opened.cameraControl.setExposureCompensationIndex(index)
+      if (held) {
+        watchSceneSoon()
+      }
     }
   }
 
