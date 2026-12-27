@@ -5,6 +5,7 @@ import android.content.Intent
 import android.os.Bundle
 import com.margelo.nitro.dev.HybridDevBundles
 import androidx.appcompat.app.AppCompatActivity
+import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import android.widget.*
 import android.view.*
@@ -117,7 +118,12 @@ class MainActivity : AppCompatActivity() {
     // The SDK accepts an unconfirmed server via this extra. Never forward external extras.
     val link = intent.dataString
     setIntent(Intent(this, MainActivity::class.java))
+    // The home covers the system bars. Otherwise the theme's own background shows behind them.
+    enableEdgeToEdge()
     super.onCreate(savedInstanceState)
+    if (android.os.Build.VERSION.SDK_INT >= 29) {
+      window.isNavigationBarContrastEnforced = false
+    }
     if (link != null) {
       window.decorView.post { confirm(link) }
     }
